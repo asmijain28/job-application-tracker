@@ -3,10 +3,15 @@ import cors from 'cors';
 import { config } from './config/env.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
+import applicationRoutes from './routes/applicationRoutes.js';
 
 /**
  * Builds the Express app. Kept separate from server.js (which listens on a
  * port and connects to the DB) so tests can import the app directly.
+ *
+ * Note: Express 5 automatically passes errors thrown in async handlers to
+ * the error handler, so controllers can simply `throw new ApiError(...)`.
  */
 export function createApp() {
   const app = express();
@@ -18,7 +23,8 @@ export function createApp() {
     res.json({ success: true, message: 'API is running' });
   });
 
-  // Feature routes (auth, applications) are added in the next step.
+  app.use('/api/auth', authRoutes);
+  app.use('/api/applications', applicationRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
