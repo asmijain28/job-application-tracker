@@ -1,4 +1,5 @@
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { app, connectTestDB, clearTestDB, closeTestDB, registerUser } from './helpers.js';
 import { User } from '../src/models/User.js';
 
@@ -85,5 +86,17 @@ describe('GET /api/auth/me', () => {
     expect((await request(app).get('/api/auth/me')).status).toBe(401);
     const bad = await request(app).get('/api/auth/me').set('Authorization', 'Bearer abc.def.ghi');
     expect(bad.status).toBe(401);
+  });
+
+  
+  it('rejects an expired token with 401', async () => {
+    const token = await registerUser();
+    // Use the REAL user's id, so the only thing wrong with the token is that it expired
+    const { id } = jwt.decode(token);
+    const expired = jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '-10s' });
+
+    const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${expired}`);
+    expect(res.status).toBe(401);
+    expect(res.body.message).toBe('Invalid or expired token, please log in again');
   });
 });
