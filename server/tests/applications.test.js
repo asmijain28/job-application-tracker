@@ -122,6 +122,20 @@ describe('Applications API', () => {
     expect(empty.status).toBe(400);
   });
 
+  it('rejects an empty appliedDate instead of silently wiping the date', async () => {
+    const created = await createApp();
+    for (const appliedDate of ['', null]) {
+      const res = await request(app)
+        .put(`/api/applications/${created._id}`)
+        .set(auth())
+        .send({ appliedDate });
+      expect(res.status).toBe(400);
+      expect(res.body.details).toEqual([{ field: 'appliedDate', message: 'Applied date cannot be empty' }]);
+    }
+    const unchanged = await request(app).get(`/api/applications/${created._id}`).set(auth());
+    expect(unchanged.body.data.appliedDate).not.toBeNull();
+  });
+
   it('returns 404 for another user\'s application and 400 for a bad id', async () => {
     const created = await createApp();
     const otherToken = await registerUser({ email: 'other@example.com' });

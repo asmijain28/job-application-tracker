@@ -41,3 +41,25 @@
     stopped it and wired the component in manually.
 - Result: Status badges render in 4 colours on the dashboard (verified in the browser against my
   MongoDB Atlas data).
+## 4. Code review of the application controller
+- Prompt: Asked Code0 to review server/src/controllers/applicationController.js (together with
+  validate.js, errorHandler.js and the Application model) for bugs, security issues and edge cases,
+  giving a concrete triggering request for each, without editing any files.
+- How Code0 helped: Gave a structured review of 7 points, and confirmed the mass-assignment
+  protection (pickEditable) and the 404-for-other-users design were correct.
+- What I verified (each claim checked against the code, the tests, or by running it):
+  - "Critical security issue: save() runs even when nothing changed": false alarm and mislabelled. It
+    is a performance point, not security, and Mongoose only writes modified fields (tested: setting
+    the same value leaves the document unmodified).
+  - "Timing attack to enumerate application IDs": not a realistic risk. Every query also filters by
+    the logged-in user, so knowing an ID exists gives no access to it.
+  - "An update with company: '' passes validation": factually wrong. Fixed in task 1 and covered by
+    the test "rejects an update that blanks the company".
+  - "Cannot sort by company": wrong. company and -company are both in allowedSorts.
+  - "400 for a bad id vs 404 for not found is inconsistent": a design choice, not a bug.
+  - Code0 missed a real bug: an update with appliedDate "" or null passed validation (empty values
+    were skipped), and Mongoose silently stored null, wiping the date. Clearing the date field in
+    the edit form triggered it.
+- Result: Rejected 5 of Code0's claims with evidence. Fixed the missed appliedDate bug in validate.js
+  and added a regression test, which fails without the fix (200 instead of 400) and passes with it.
+  21/21 tests passing.

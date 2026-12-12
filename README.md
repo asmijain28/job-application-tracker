@@ -194,7 +194,7 @@ Protected routes need the header `Authorization: Bearer <token>`.
 
 ## Testing
 
-### API integration tests: 20 tests, all passing
+### API integration tests: 21 tests, all passing
 ```bash
 cd server
 npm test
@@ -209,7 +209,7 @@ The tests run against the real Express app and a real MongoDB test database. The
 | Applications | Login required; create with default status and trimmed text; validation of required fields and status; the `user` field cannot be overridden |
 | Data isolation | Users only see their own applications; another user's application returns 404 for both read and delete |
 | Queries | Filter by status, search by company or role, special characters like `C++`, invalid status filter returns 400 |
-| Update / delete | Partial update keeps the other fields; blanking `company` or sending an empty body returns 400; deleted items return 404 |
+| Update / delete | Partial update keeps the other fields; blanking `company` or `appliedDate`, or sending an empty body, returns 400; deleted items return 404 |
 | Stats | Correct counts per status, including zeros |
 
 ### End-to-end browser checks
@@ -222,6 +222,7 @@ During development, every user workflow was run in a real browser, both by hand 
 | An update with `company: ""` passed validation and would blank the field | Code review of Code0's output | Present-but-empty fields are rejected on update; test added |
 | Form error messages stayed visible after the user fixed the field | Reviewing the screenshots | Clear a field's error as soon as it is edited |
 | StatusBadge drafts with syntax errors, and a CSS rewrite that silently dropped rules | Reviewing Code0's proposed edits | Rejected; see [CODE0_LOG.md](CODE0_LOG.md) |
+| An update with an empty `appliedDate` silently wiped the saved date (Mongoose stores `""` as `null`) | Checking the claims in Code0's code review | Empty dates are rejected with a 400; regression test added |
 
 ---
 
@@ -248,6 +249,7 @@ I used the **Code0 VS Code extension** (connected to OpenRouter's free models) t
 - It sometimes **ignored parts of the prompt** and needed a second, more specific prompt.
 - On Windows, its file edits sometimes **looped**, re-proposing the same change without saving it, and it tried Linux-only commands (`head`, `od`). I learned to stop it and apply the change myself.
 - Once it proposed **rewriting a whole CSS file from memory**, which silently dropped existing rules. Reviewing the diff caught it.
+- As a reviewer, it **overstated severity and made confident but wrong claims**, while missing a real bug. Checking each claim against the code and tests was essential.
 
 ### Tasks where I used Code0
 
@@ -256,8 +258,9 @@ Full details, including the prompts and each issue found, are in **[CODE0_LOG.md
 | # | Task | How Code0 helped | What I verified or fixed | Outcome |
 |---|---|---|---|---|
 | 1 | **Input validation middleware** (`server/src/middleware/validate.js`) | Generated 4 validators (register, login, create/update application) with shared field logic and error collection | Found 2 bugs: a missing body caused a 500, and an update could blank required fields. Had Code0 fix both and reviewed the fix | Clean `400` responses with field-level details; both bugs now covered by tests |
-| 2 | **Understanding the auth flow + expired-token test** | Explained the login → JWT → protected-route flow across 3 files | Corrected its explanation (account-enumeration protection ≠ brute-force protection; the reason email lookup works). Its edit looped on Windows, so I wrote the test myself and confirmed it fails for the right reason | New expired-token test; 20/20 tests passing |
+| 2 | **Understanding the auth flow + expired-token test** | Explained the login → JWT → protected-route flow across 3 files | Corrected its explanation (account-enumeration protection ≠ brute-force protection; the reason email lookup works). Its edit looped on Windows, so I wrote the test myself and confirmed it fails for the right reason | New expired-token test passing |
 | 3 | **StatusBadge React component** (`client/src/components/StatusBadge.jsx`) | Built the component and its colour mapping, reusing the shared `STATUSES` constant | Rejected 2 drafts (syntax errors, ignored instructions) and a CSS rewrite that dropped existing rules; wired the component in manually when the edit looped | Coloured status badges, verified in the browser |
+| 4 | **Code review of the application controller** | Reviewed the controller with the validator, error handler and model; confirmed the ownership and mass-assignment protections | Checked all 7 claims against the code and tests: rejected 5 as false or not real issues (one "critical security issue" was a mislabelled performance point; two were factually wrong). Found a **real bug it missed**: an empty `appliedDate` silently wiped the date | Bug fixed with a regression test; 21/21 tests passing |
 
 ---
 

@@ -134,13 +134,15 @@ function validateApplicationFields(body, requireAll = false) {
     }
   }
 
-  // appliedDate: optional, must be valid date when present
+  // appliedDate: optional, but when present it must be a valid date.
+  // An empty value is rejected: Mongoose silently turns "" or null into null,
+  // which would wipe the saved date (bug found while checking Code0's review).
   if (Object.prototype.hasOwnProperty.call(body, 'appliedDate')) {
     const { appliedDate } = body;
-    if (appliedDate !== undefined && appliedDate !== null && appliedDate !== '') {
-      if (!isValidDate(appliedDate)) {
-        details.push({ field: 'appliedDate', message: 'Applied date must be a valid date' });
-      }
+    if (appliedDate === undefined || appliedDate === null || appliedDate === '') {
+      details.push({ field: 'appliedDate', message: 'Applied date cannot be empty' });
+    } else if (!isValidDate(appliedDate)) {
+      details.push({ field: 'appliedDate', message: 'Applied date must be a valid date' });
     }
   }
 
