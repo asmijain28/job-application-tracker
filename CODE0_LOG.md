@@ -30,8 +30,8 @@
     (both syntax errors that would stop the app from loading). It also looked up lowercase keys in a
     map with capitalised keys (every badge would be grey), used a non-clickable <button>, and had no
     style for an unknown status. I sent a corrected prompt listing each issue.
-  - Round 2 rejected: no syntax errors, but it still used a <button>, kept the unused React import,
-    and added no CSS.
+  - Round 2 not used: no syntax errors, but it still used a <button>, kept the unused React import,
+    and added no CSS. Code0 then produced round 3.
   - Round 3 accepted: a <span>, class names checked against STATUSES, and a grey fallback for unknown
     statuses.
   - Rejected a later edit that rewrote the whole index.css. Comparing it with the existing file showed
@@ -41,6 +41,7 @@
     stopped it and wired the component in manually.
 - Result: Status badges render in 4 colours on the dashboard (verified in the browser against my
   MongoDB Atlas data).
+  
 ## 4. Code review of the application controller
 - Prompt: Asked Code0 to review server/src/controllers/applicationController.js (together with
   validate.js, errorHandler.js and the Application model) for bugs, security issues and edge cases,
