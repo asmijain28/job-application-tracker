@@ -1,3 +1,4 @@
+import StatusBadge from './StatusBadge.jsx';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../utils/formatDate.js';
 
@@ -14,8 +15,7 @@ export default function ApplicationList({ applications, onDelete, deletingId }) 
           <div className="app-main">
             <div className="app-title">
               <h3>{app.company}</h3>
-              {/* TODO (Code0 task #3): replace with a <StatusBadge status={app.status} /> component */}
-              <span className="status-text">{app.status}</span>
+              <StatusBadge status={app.status} />
             </div>
             <p className="app-role">{app.role}</p>
             <p className="muted small">
