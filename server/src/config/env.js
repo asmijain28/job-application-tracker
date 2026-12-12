@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 // Fail fast: stop at startup if a required setting is missing,
 // instead of crashing later with a confusing error.

@@ -1,4 +1,6 @@
-import 'dotenv/config'; // read MONGO_URI_TEST from .env if it is set there
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true }); // read MONGO_URI_TEST from .env if it is set there
 
 // Runs before each test file: test-only settings, separate from your real .env.
 process.env.NODE_ENV = 'test';
