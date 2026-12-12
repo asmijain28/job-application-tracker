@@ -99,7 +99,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .app-role { font-weight: 500; }
 .app-notes { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .app-actions { display: flex; gap: 0.5rem; align-items: flex-start; flex-shrink: 0; }
-.status-text { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.empty-state { text-align: center; padding: 2.5rem 1rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+.empty-title { font-weight: 600; }
 
 /* ---------- spinner ---------- */
 .spinner-wrap { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 2.5rem; color: var(--muted); }

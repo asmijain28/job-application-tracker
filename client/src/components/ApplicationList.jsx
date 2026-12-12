@@ -4,8 +4,12 @@ import { formatDate } from '../utils/formatDate.js';
 
 export default function ApplicationList({ applications, onDelete, deletingId }) {
   if (applications.length === 0) {
-    // TODO (Code0 task #3): replace with an <EmptyState /> component
-    return <p className="muted center">No applications found.</p>;
+    return (
+      <div className="empty-state">
+        <p className="empty-title">No applications found</p>
+        <p className="muted">Try a different search or filter, or add a new application.</p>
+      </div>
+    );
   }
 
   return (
