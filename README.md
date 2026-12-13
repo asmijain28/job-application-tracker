@@ -1,5 +1,7 @@
 # Job Application Tracker
 
+[![CI](https://github.com/asmijain28/job-application-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/asmijain28/job-application-tracker/actions/workflows/ci.yml)
+
 A full-stack **MERN** web app that helps students and job seekers keep track of every job they apply to: where they applied, for which role, and what stage each application is at.
 
 > **The problem:** when you apply to many companies at once, it is easy to lose track of which ones replied, which have interviews coming up and which have deadlines. Spreadsheets work, but they are clumsy to filter and easy to forget. This app keeps everything in one place, with a dashboard that shows where you stand at a glance.
@@ -138,12 +140,11 @@ Copy `server/.env.example` to `server/.env` and fill it in:
 ```env
 PORT=5000
 MONGO_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/job-tracker?retryWrites=true&w=majority
-MONGO_URI_TEST=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/job-tracker-test?retryWrites=true&w=majority
 JWT_SECRET=a-long-random-string
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
-> ⚠️ `MONGO_URI_TEST` must point to a **separate database** (`job-tracker-test`), because the tests delete everything in it on each run.
+> The tests need no database setup: they start a throwaway in-memory MongoDB. To run them against your own database instead, set `MONGO_URI_TEST`. ⚠️ It must point to a **separate database** (e.g. `job-tracker-test`), because the tests delete everything in it on each run.
 
 The client needs no `.env` for local development: Vite forwards `/api` requests to `localhost:5000`.
 
@@ -166,6 +167,16 @@ cd client
 npm run dev
 ```
 → Open **http://localhost:5173**, create an account, and start adding applications.
+
+### Or run everything with Docker (one command)
+
+With Docker installed, this starts MongoDB, the API and the built frontend (served by nginx, which also forwards `/api` to the API):
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8081** (CloudLedger uses 8080, so both can run at once). Outside local use, set a real secret first: `JWT_SECRET=$(openssl rand -hex 48) docker compose up --build`.
 
 ---
 
@@ -199,7 +210,7 @@ Protected routes need the header `Authorization: Bearer <token>`.
 cd server
 npm test
 ```
-The tests run against the real Express app and a real MongoDB test database. They cover:
+The tests run against the real Express app and a real MongoDB: by default a throwaway in-memory server ([`mongodb-memory-server`](https://github.com/typegoose/mongodb-memory-server), started in `tests/globalSetup.js`), or your own database if `MONGO_URI_TEST` is set. The first run downloads the MongoDB binary. Every push and pull request also runs the tests, the frontend build and a Docker build in [GitHub Actions](.github/workflows/ci.yml). They cover:
 
 | Area | What is tested |
 |---|---|
