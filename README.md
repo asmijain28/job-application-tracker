@@ -8,6 +8,16 @@ A full-stack **MERN** web app that helps students and job seekers keep track of 
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
+### Quick start (needs only Docker)
+
+```bash
+git clone https://github.com/asmijain28/job-application-tracker.git
+cd job-application-tracker
+docker compose up --build
+```
+
+Open **http://localhost:8081**, create an account and add your first application. To run it without Docker, see [Setup and installation](#setup-and-installation).
+
 ---
 
 ## Table of contents
@@ -283,5 +293,5 @@ Full details, including the prompts and each issue found, are in **[CODE0_LOG.md
 - **The JWT is stored in `localStorage`.** That is simple, but readable by any script on the page if an XSS bug existed; an `httpOnly` cookie would be safer.
 - **No refresh tokens**: when the token expires (7 days), the user logs in again.
 - **Client-side validation repeats a few server rules** (required fields, link format). The server remains the source of truth.
-- **Not deployed**: the app runs locally; deployment would need hosting for the API (e.g. Render) and the frontend (e.g. Vercel), with `VITE_API_URL` and `CLIENT_URL` set.
+- **Not deployed**: the app runs locally, either with `npm run dev` or with one command, `docker compose up --build` (see [Running the app](#running-the-app)). Hosting it would need the API on a service such as Render and the frontend on one such as Vercel, with `VITE_API_URL` and `CLIENT_URL` set.
 - **No frontend unit tests**: the UI was tested with end-to-end browser checks rather than component tests.
